@@ -1,8 +1,8 @@
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from random import randint, random
+from random import random
 from threading import Condition, Lock
-from time import monotonic, sleep
+from time import sleep
 
 
 class BoundedQueue:
@@ -17,6 +17,9 @@ class BoundedQueue:
         self.safe = Lock()
         self.not_empty = Condition(self.safe)
         self.not_full = Condition(self.safe)
+
+    def is_empty(self):
+        return len(self.queue) == 0
 
     def get(self):
         with self.not_empty:
@@ -34,37 +37,52 @@ class BoundedQueue:
             self.not_empty.notify()
 
 
-def randomizer(arena: BoundedQueue, length: int, wid: int):
-    print(f"minion {wid:4} will work for {length} seconds")
+def producer(wid: int, arena: BoundedQueue, length: int):
+    print(f"fired up producer {wid}", flush=True)
 
-    value = None
-    deadline = monotonic() + length
-    while monotonic() < deadline:
-        w1, w2 = random() / 10, random() / 10
+    for i in range(length):
+        delay = random() / 10
+        sleep(delay)
+        arena.put((wid, i))
 
-        sleep(w1)
-        value = randint(0, 1000)
-        arena.put(value)
+    print(f"producer {wid} terminated")
 
-        sleep(w2)
+
+def consumer(wid: int, arena: BoundedQueue, length: int, seen: set):
+    print(f"fired up consumer {wid}", flush=True)
+
+    for _ in range(length):
+        delay = random() / 10
+        sleep(delay)
         value = arena.get()
+        seen.add(value)
 
-    print(f"minion {wid:4} terminated, with last {value} word.")
+    print(f"consumer {wid} terminated")
 
 
 if __name__ == "__main__":
     print("This module should be imported, running it will only test itself")
 
-    minions = 1000
-    duration = 10
-    arena = BoundedQueue(5)
+    minions = 50
+    iterations = 100
+    arena = BoundedQueue(20)
+    seen = set()
 
-    with ThreadPoolExecutor(max_workers=minions) as executor:
-        print(f"Firing up {minions} fighters to push and pull")
+    with ThreadPoolExecutor(max_workers=minions * 2) as executor:
+        print(f"Firing up {minions} pushers")
         futures = [
-            executor.submit(randomizer, arena, duration, i + 1) for i in range(minions)
+            executor.submit(producer, i + 1, arena, iterations) for i in range(minions)
         ]
+        print(f"Firing up {minions} pullers")
+        futures.extend(
+            executor.submit(consumer, i + 1, arena, iterations, seen)
+            for i in range(minions)
+        )
+
         for future in futures:
             future.result()
 
-    print(arena.queue)
+    print("---------------------")
+    assert arena.is_empty()
+    assert len(seen) == minions * iterations
+    print(f"test passed with {2 * minions} minons")
