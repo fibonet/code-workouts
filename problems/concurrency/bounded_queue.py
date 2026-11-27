@@ -21,7 +21,7 @@ class BoundedQueue:
     def is_empty(self):
         return len(self.queue) == 0
 
-    def get(self):
+    def pop(self):
         with self.not_empty:
             while not self.queue:
                 self.not_empty.wait()
@@ -29,7 +29,7 @@ class BoundedQueue:
             self.not_full.notify()
             return value
 
-    def put(self, value):
+    def push(self, value):
         with self.not_full:
             while len(self.queue) >= self.size:
                 self.not_full.wait()
@@ -43,7 +43,7 @@ def producer(wid: int, arena: BoundedQueue, length: int):
     for i in range(length):
         delay = random() / 10
         sleep(delay)
-        arena.put((wid, i))
+        arena.push((wid, i))
 
     print(f"producer {wid} terminated")
 
@@ -54,7 +54,7 @@ def consumer(wid: int, arena: BoundedQueue, length: int, seen: set):
     for _ in range(length):
         delay = random() / 10
         sleep(delay)
-        value = arena.get()
+        value = arena.pop()
         seen.add(value)
 
     print(f"consumer {wid} terminated")
@@ -73,7 +73,7 @@ if __name__ == "__main__":
         futures = [
             executor.submit(producer, i + 1, arena, iterations) for i in range(minions)
         ]
-        print(f"Firing up {minions} pullers")
+        print(f"Firing up {minions} poppers")
         futures.extend(
             executor.submit(consumer, i + 1, arena, iterations, seen)
             for i in range(minions)
@@ -85,4 +85,5 @@ if __name__ == "__main__":
     print("---------------------")
     assert arena.is_empty()
     assert len(seen) == minions * iterations
-    print(f"test passed with {2 * minions} minons")
+    print(f"Test passed for {minions} pushers and {minions} poppers.")
+    print(f"And found {len(seen)} unique sequences on the board.")

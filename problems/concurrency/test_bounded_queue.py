@@ -16,11 +16,11 @@ def test_invalid_capacity(size):
 
 def test_fifo_order():
     queue = BoundedQueue(2)
-    queue.put("a")
-    queue.put("b")
+    queue.push("a")
+    queue.push("b")
 
-    assert queue.get() == "a"
-    assert queue.get() == "b"
+    assert queue.pop() == "a"
+    assert queue.pop() == "b"
 
 
 def observe_wait(monkeypatch, condition):
@@ -42,21 +42,21 @@ def test_get_waits_for_an_item(monkeypatch):
     waiting = observe_wait(monkeypatch, queue.not_empty)
 
     with ThreadPoolExecutor(max_workers=1) as pool:
-        consumer = pool.submit(queue.get)
+        consumer = pool.submit(queue.pop)
         assert waiting.wait(TIMEOUT), "Consumer did not wait on the empty queue"
-        queue.put("a")
+        queue.push("a")
         assert consumer.result(timeout=TIMEOUT) == "a"
 
 
 def test_put_waits_for_space(monkeypatch):
     queue = BoundedQueue(1)
-    queue.put("a")
+    queue.push("a")
     waiting = observe_wait(monkeypatch, queue.not_full)
 
     with ThreadPoolExecutor(max_workers=1) as pool:
-        producer = pool.submit(queue.put, "b")
+        producer = pool.submit(queue.push, "b")
         assert waiting.wait(TIMEOUT), "Producer did not wait on the full queue"
-        assert queue.get() == "a"
+        assert queue.pop() == "a"
         producer.result(timeout=TIMEOUT)
 
-    assert queue.get() == "b"
+    assert queue.pop() == "b"
