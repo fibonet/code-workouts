@@ -32,4 +32,4 @@ class BoundedQueue:
 
 
 if __name__ == "__main__":
-    print("plm")
+    print("This module should be imported, running it will only test itself")
