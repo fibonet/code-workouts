@@ -41,7 +41,7 @@ def producer(wid: int, arena: BoundedQueue, length: int):
     print(f"fired up producer {wid}", flush=True)
 
     for i in range(length):
-        delay = random() / 10
+        delay = random() / 100
         sleep(delay)
         arena.push((wid, i))
 
@@ -52,7 +52,7 @@ def consumer(wid: int, arena: BoundedQueue, length: int, seen: set):
     print(f"fired up consumer {wid}", flush=True)
 
     for _ in range(length):
-        delay = random() / 10
+        delay = random() / 100
         sleep(delay)
         value = arena.pop()
         seen.add(value)
