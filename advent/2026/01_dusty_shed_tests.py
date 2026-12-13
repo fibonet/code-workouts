@@ -99,13 +99,15 @@ def test_normal():
 
     print()
 
+
 def test_easy_two():
     print()
 
     values = list(map(int, easy_in(1).split()))
-    assert multiply_least_common(3, values) == 193050
+    assert multiply_least_common(3, values) == 193_050
 
     print()
+
 
 def test_hard():
     print()

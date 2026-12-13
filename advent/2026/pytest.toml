@@ -1,4 +1,4 @@
 [pytest]
-addopts = ["-s"]
+addopts = ["-s", "-v"]
 testpaths = []
 python_files = ["*_tests.py"]
