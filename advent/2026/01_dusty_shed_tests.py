@@ -27,10 +27,6 @@ this mission.
 To save Christmas, the Elves need you to return with the supplies they need by
 December 12th.
 
-Collect stars by solving puzzles. Two puzzles will be made available on each day;
-the second puzzle is unlocked when you complete the first. Each puzzle grants one
-star. Good luck!
-
 There are only six more types of things that the Elves need to find and load on
 the train before it can depart. All of the crates, tanks, boxes, and bins are
 labeled with the ID number of the type of thing they contain; the Elves have even
@@ -45,29 +41,77 @@ You approach a group of Elves searching for the contraptions, gizmos, and
 apparatuses. They have had no luck searching through the hundreds of crates, but
 one of the Elves seems to recall that they used to have a lot of apparatuses and
 gizmos and contraptions.
+
+Analyze your list of IDs. What do you get if you multiply together the three IDs
+which appear most often?
+
+--- Part Two ---
+That worked perfectly! The Elves quickly locate all the contraptions, apparatuses,
+and gizmos they need.
+
+While they're loaded onto the train, you go to help the Elves looking for the
+remaining three types of things they need: thingamabobs, thingamajigs, and screws.
+One of the Elves vaguely recalls her grandfather complaining about how he had to
+walk all the way across the shed every time he needed a thingamajig, thingamabob,
+or a screw, since there were always so few containers of each.
+
+This time, you'll need to identify the three least common IDs in the list. In the
+example list above, the three least common IDs are 45, 78, and 55; these multiply
+together to produce 193050.
+
+Analyze your list of IDs again. What do you get if you multiply together the three IDs which appear least often?
 """
+
+from collections import Counter
+from functools import reduce
 
 import pytest
 
-A_DAY = 0x01
+from common import easy_in, normal_in
 
 
-@pytest.fixture
-def easy_in() -> str:
-    buffer = ""
-
-    with open(f"in_easy_{A_DAY:02}.txt", "rt") as f:
-        buffer = f.read()
-
-    return buffer.strip()
+def multiply_most_common(n: int, values: list) -> int:
+    cnt = Counter(values)
+    result = reduce(lambda x, y: x * y[0], cnt.most_common(n), 1)
+    return result
 
 
-def test_easy(easy_in):
+def multiply_least_common(n: int, values: list) -> int:
+    cnt = Counter(values)
+    result = reduce(lambda x, y: x * y[0], cnt.most_common()[-n:], 1)
+    return result
+
+
+def test_easy():
     print()
 
-    values = easy_in.split()
-    print("got", values)
-    assert values
+    values = list(map(int, easy_in(1).split()))
+    assert multiply_most_common(3, values) == 186_276
+
+    print()
+
+
+def test_normal():
+    print()
+
+    values = list(map(int, normal_in(1).split()))
+    assert multiply_most_common(3, values) == 261_880_080
+
+    print()
+
+def test_easy_two():
+    print()
+
+    values = list(map(int, easy_in(1).split()))
+    assert multiply_least_common(3, values) == 193050
+
+    print()
+
+def test_hard():
+    print()
+
+    values = list(map(int, normal_in(1).split()))
+    assert multiply_least_common(3, values) == 80_366_627
 
     print()
 
