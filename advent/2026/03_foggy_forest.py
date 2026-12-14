@@ -131,7 +131,7 @@ def go_hard():
 
 
 if __name__ == "__main__":
-    # go_easy()
-    # go_normal()
+    go_easy()
+    go_normal()
     go_over()
     go_hard()
