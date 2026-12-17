@@ -56,8 +56,6 @@ def generate_day_docs(day: int):
         solver_template = file.read().strip()
 
 
-    
-
 
 if __name__ == "__main__":
     from argparse import ArgumentParser
