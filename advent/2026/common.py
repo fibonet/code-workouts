@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """open a new day from templates"""
 
+from pathlib import Path
+from string import Template
+
 
 def easy_in(day: int) -> str:
     buffer = ""
@@ -24,13 +27,10 @@ def read_in(day: int, key: str) -> str:
 
 
 def read_multi_expected(day: int, key: str):
-    buffer = ""
-    with open(f"in_{day:02}_{key}.txt", "rt") as f:
-        buffer = f.read().strip()
+    buffer = Path(f"in_{day:02}_{key}.txt").read_text().strip()
 
     expected = None
     values = list()
-
     for line in buffer.splitlines():
         line = line.strip()
 
@@ -47,14 +47,18 @@ def read_multi_expected(day: int, key: str):
         yield expected, values
 
 
-def generate_day_docs(day: int):
-    solver_source = "{day}_problem.py"
+def generate_day_docs(day: int, description: str):
+    print(f"Generating templates for day {args.day:02}")
+
+    solver_source = "{day:02}_problem.py"
     data_template_easy = "in_{day}_easy.txt"
     data_template_normal = "in_{day}_normal.txt"
 
-    with open(solver_source.format(day=00), "rt") as file:
-        solver_template = file.read().strip()
+    solver_template = Template(Path(solver_source.format(day="00")).read_text().strip())
 
+    solver_content = solver_template.substitute(day=day, description=description)
+    Path(solver_source.format(day=day)).write_text(solver_content)
+    print(f"Wrote {solver_source.format(day=day)}")
 
 
 if __name__ == "__main__":
@@ -62,7 +66,8 @@ if __name__ == "__main__":
 
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--day", type=int, required=True)
+    parser.add_argument("--description", type=str)
 
     args = parser.parse_args()
 
-    print(f"Generating templates for day {args.day:02}")
+    generate_day_docs(args.day, args.description)
