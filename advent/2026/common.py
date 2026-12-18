@@ -38,7 +38,7 @@ def read_multi_expected(day: int, key: str):
             _, expected = line.split()
         elif line:
             values.append(line)
-        else:
+        elif values:
             yield expected, values
             expected = None
             values = list()
@@ -51,17 +51,22 @@ def generate_day_docs(day: int, title: str):
     print(f"Generating templates for day {args.day:02}")
 
     solver_source = "{day:02}_problem.py"
-    data_template_easy = "in_{day}_easy.txt"
-    data_template_normal = "in_{day}_normal.txt"
+    data_template_easy = "in_{day:02}_easy.txt"
+    data_template_normal = "in_{day:02}_normal.txt"
 
-    solver_template = Template(Path(solver_source.format(day="00")).read_text().strip())
-
+    # NOTE: deal with solver source template
+    solver_template = Template(Path(solver_source.format(day=0)).read_text().strip())
     solver_content = solver_template.substitute(day=day, title=title)
     solver_path = Path(solver_source.format(day=day))
     solver_path.write_text(solver_content)
     solver_path.chmod(0o755)
-
     print(f"Wrote {solver_source.format(day=day)}")
+
+    # NOTE: deal with data templates
+    data_source = Path(data_template_easy.format(day=0))
+    data_source.copy(data_template_easy.format(day=day))
+    data_source = Path(data_template_normal.format(day=0))
+    data_source.copy(data_template_normal.format(day=day))
 
 
 if __name__ == "__main__":
