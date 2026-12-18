@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""${title}"""
+"""Day ${day}, ${title}"""
 
 from common import read_in, read_multi_expected
 
@@ -23,6 +23,7 @@ def solve_normal():
 
 if __name__ == "__main__":
     print(__doc__)
+    print("^" * len(__doc__))
     solve_easy()
     solve_normal()
 

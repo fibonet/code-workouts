@@ -59,7 +59,7 @@ def generate_day_docs(day: int, title: str):
     solver_template = Template(
         Path(solver_source.format(day=0, title="problem")).read_text().strip()
     )
-    solver_content = solver_template.substitute(day=day, title=safe_title)
+    solver_content = solver_template.substitute(day=day, title=title)
     solver_path = Path(solver_source.format(day=day, title=safe_title))
     solver_path.write_text(solver_content)
     solver_path.chmod(0o755)
