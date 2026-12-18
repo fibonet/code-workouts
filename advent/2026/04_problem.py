@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""panamea"""
+"""way me out"""
 
 from common import read_in
 
@@ -10,7 +10,7 @@ def solve(values):
 
 
 def main():
-    values = read_in(4).split()
+    values = read_in(4, "easy").split()
     result = solve(values)
     assert result == 1
 

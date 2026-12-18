@@ -47,7 +47,7 @@ def read_multi_expected(day: int, key: str):
         yield expected, values
 
 
-def generate_day_docs(day: int, description: str):
+def generate_day_docs(day: int, title: str):
     print(f"Generating templates for day {args.day:02}")
 
     solver_source = "{day:02}_problem.py"
@@ -56,8 +56,11 @@ def generate_day_docs(day: int, description: str):
 
     solver_template = Template(Path(solver_source.format(day="00")).read_text().strip())
 
-    solver_content = solver_template.substitute(day=day, description=description)
-    Path(solver_source.format(day=day)).write_text(solver_content)
+    solver_content = solver_template.substitute(day=day, title=title)
+    solver_path = Path(solver_source.format(day=day))
+    solver_path.write_text(solver_content)
+    solver_path.chmod(0o755)
+
     print(f"Wrote {solver_source.format(day=day)}")
 
 
@@ -66,8 +69,8 @@ if __name__ == "__main__":
 
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--day", type=int, required=True)
-    parser.add_argument("--description", type=str)
+    parser.add_argument("--title", type=str)
 
     args = parser.parse_args()
 
-    generate_day_docs(args.day, args.description)
+    generate_day_docs(args.day, args.title)

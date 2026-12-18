@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""${description}"""
+"""${title}"""
 
 from common import read_in
 
@@ -10,7 +10,7 @@ def solve(values):
 
 
 def main():
-    values = read_in(${day}).split()
+    values = read_in(${day}, "easy").split()
     result = solve(values)
     assert result == 1
 
@@ -18,3 +18,4 @@ def main():
 if __name__ == "__main__":
     print(__doc__)
     main()
+
