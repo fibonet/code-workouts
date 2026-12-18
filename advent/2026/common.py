@@ -50,17 +50,20 @@ def read_multi_expected(day: int, key: str):
 def generate_day_docs(day: int, title: str):
     print(f"Generating templates for day {args.day:02}")
 
-    solver_source = "{day:02}_problem.py"
+    safe_title = title.strip().lower().replace(" ", "_")
+    solver_source = "{day:02}_{title}.py"
     data_template_easy = "in_{day:02}_easy.txt"
     data_template_normal = "in_{day:02}_normal.txt"
 
     # NOTE: deal with solver source template
-    solver_template = Template(Path(solver_source.format(day=0)).read_text().strip())
-    solver_content = solver_template.substitute(day=day, title=title)
-    solver_path = Path(solver_source.format(day=day))
+    solver_template = Template(
+        Path(solver_source.format(day=0, title="problem")).read_text().strip()
+    )
+    solver_content = solver_template.substitute(day=day, title=safe_title)
+    solver_path = Path(solver_source.format(day=day, title=safe_title))
     solver_path.write_text(solver_content)
     solver_path.chmod(0o755)
-    print(f"Wrote {solver_source.format(day=day)}")
+    print(f"Wrote {solver_source.format(day=day, title=safe_title)}")
 
     # NOTE: deal with data templates
     data_source = Path(data_template_easy.format(day=0))
